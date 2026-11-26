@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donate - ร้านทิวโร่ปี๊บของทาโร่</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ภาษาไทย Prompt และ Sarabun เพื่อความสวยงามและอ่านง่าย -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- โหลดไอคอน Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- โหลดไลบรารีสร้าง QR Code มาตรฐาน EMVCo PromptPay ที่สแกนได้จริง -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        promptpay: {
+                            blue: '#003D6B',
+                            light: '#0072CE',
+                            bg: '#F0F7FF'
+                        },
+                        tulip: {
+                            pink: '#FF6B8B',
+                            orange: '#FF8E53',
+                            soft: '#FFF5F7'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-rose-50 via-orange-50 to-sky-50 min-h-screen text-slate-800 flex flex-col justify-between antialiased selection:bg-rose-200">
+
+    <!-- แถบแจ้งเตือนด้านบน (Custom Toast Notification แทน alert) -->
+    <div id="toast-container" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 w-11/12 max-w-md pointer-events-none transition-all duration-300 opacity-0 -translate-y-4">
+        <div id="toast-box" class="bg-red-600 text-white px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 border border-red-400">
+            <i data-lucide="alert-circle" class="w-6 h-6 shrink-0"></i>
+            <span id="toast-message" class="text-sm sm:text-base font-medium">กรุณากรอกข้อมูลให้ครบถ้วน</span>
+        </div>
+    </div>
+
+    <!-- ส่วนหัวเว็บไซต์ -->
+    <header class="bg-white/80 backdrop-blur-md border-b border-rose-100 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-tulip-pink to-tulip-orange flex items-center justify-center text-white shadow-md">
+                    <i data-lucide="flower-2" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg sm:text-xl text-slate-800 leading-tight">ร้านทิวโร่ปี๊บของทาโร่</h1>
+                    <p class="text-xs sm:text-sm text-rose-500 font-medium">ระบบร่วมสนับสนุนและบริจาคออนไลน์</p>
+                </div>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-100 text-promptpay-blue">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                พร้อมให้บริการ
+            </span>
+        </div>
+    </header>
+
+    <!-- เนื้อหาหลัก -->
+    <main class="flex-grow max-w-3xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ========================================================= -->
+        <!-- ขั้นตอนที่ 1 & 2: หน้าต้อนรับ รายชื่อสาขา และปุ่มเลือกพร้อมเพย์ -->
+        <!-- ========================================================= -->
+        <section id="step-welcome" class="space-y-6 transition-all duration-300">
+            <!-- กล่องข้อความต้อนรับและรายชื่อ 6 สาขา -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg shadow-rose-100/60 border border-rose-100">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-50 text-rose-600 text-sm font-semibold mb-4">
+                    <i data-lucide="heart-handshake" class="w-4 h-4"></i>
+                    <span>ยินดีต้อนรับสู่หน้า Donate</span>
+                </div>
+
+                <p class="text-lg sm:text-xl font-semibold text-slate-800 leading-relaxed mb-6">
+                    "คุณสามารถ donate ให้แก่<span class="text-rose-600">ร้านทิวโร่ปี๊บของทาโร่</span>ได้ ร้านนี้ได้ขยายสาขา ทั้งหมด <span class="underline decoration-amber-400 decoration-2 underline-offset-4">6 สาขา</span> ได้แก่"
+                </p>
+
+                <!-- รายชื่อทั้ง 6 สาขา -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-orange-50/70 border border-orange-100 hover:border-orange-300 transition-colors">
+                        <span class="w-8 h-8 rounded-xl bg-orange-500 text-white font-bold flex items-center justify-center shrink-0 shadow-sm">1</span>
+                        <span class="font-medium text-slate-800 text-base">ร้านสีส้มมินิมาร์ท</span>
+                    </div>
+                    <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-sky-50/70 border border-sky-100 hover:border-sky-300 transition-colors">
+                        <span class="w-8 h-8 rounded-xl bg-sky-600 text-white font-bold flex items-center justify-center shrink-0 shadow-sm">2</span>
+                        <span class="font-medium text-slate-800 text-base">ปากน้ำเอ็กซ์เพรส</span>
+                    </div>
+                    <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-amber-50/70 border border-amber-100 hover:border-amber-300 transition-colors">
+                        <span class="w-8 h-8 rounded-xl bg-amber-600 text-white font-bold flex items-center justify-center shrink-0 shadow-sm">3</span>
+                        <span class="font-medium text-slate-800 text-base">ร้านขายของชำร้านพ่อปู่ม่าย่า</span>
+                    </div>
+                    <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-rose-50/70 border border-rose-100 hover:border-rose-300 transition-colors">
+                        <span class="w-8 h-8 rounded-xl bg-rose-500 text-white font-bold flex items-center justify-center shrink-0 shadow-sm">4</span>
+                        <span class="font-medium text-slate-800 text-base">ร้านแม่สุ</span>
+                    </div>
+                    <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-pink-50/70 border border-pink-100 hover:border-pink-300 transition-colors">
+                        <span class="w-8 h-8 rounded-xl bg-pink-600 text-white font-bold flex items-center justify-center shrink-0 shadow-sm">5</span>
+                        <span class="font-medium text-slate-800 text-base">โรงเรียนสามเสนวิทยาลัย</span>
+                    </div>
+                    <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-teal-50/70 border border-teal-100 hover:border-teal-300 transition-colors">
+                        <span class="w-8 h-8 rounded-xl bg-teal-600 text-white font-bold flex items-center justify-center shrink-0 shadow-sm">6</span>
+                        <span class="font-medium text-slate-800 text-base">ร้านขายน้ำ</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- กล่องเลือกช่องทางชำระเงิน (มีปุ่มเดียวคือ พร้อมเพย์) -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg shadow-sky-100/60 border border-sky-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <h2 class="text-base sm:text-lg font-semibold text-slate-700 flex items-center gap-2">
+                        <i data-lucide="wallet" class="w-5 h-5 text-promptpay-light"></i>
+                        <span>เลือกช่องทางการ Donate</span>
+                    </h2>
+                    <!-- ป้ายแสดงจำนวนเงินที่ล็อคไว้ 20 บาท -->
+                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-bold">
+                        <i data-lucide="lock" class="w-4 h-4"></i>
+                        <span>จำนวนเงินบริจาค 20 บาท (ล็อคราคา 20 บาท)</span>
+                    </span>
+                </div>
+
+                <!-- ปุ่มกดเลือก "พร้อมเพย์" ปุ่มเดียว -->
+                <button type="button" id="btn-select-promptpay" onclick="selectPromptPay()"
+                    class="w-full p-4 sm:p-5 rounded-2xl border-2 border-slate-200 bg-slate-50/50 hover:border-promptpay-light hover:bg-sky-50/50 transition-all flex items-center justify-between group cursor-pointer focus:outline-none">
+                    <div class="flex items-center gap-4">
+                        <!-- ไอคอนโลโก้พร้อมเพย์จำลอง -->
+                        <div class="w-14 h-14 rounded-xl bg-promptpay-blue text-white flex flex-col items-center justify-center shadow-md group-hover:scale-105 transition-transform shrink-0">
+                            <span class="text-[10px] font-bold tracking-wider uppercase text-sky-300">Prompt</span>
+                            <span class="text-sm font-extrabold leading-none">Pay</span>
+                        </div>
+                        <div class="text-left">
+                            <span class="block text-lg sm:text-xl font-bold text-promptpay-blue">พร้อมเพย์</span>
+                            <span class="text-xs sm:text-sm text-slate-600 font-medium">หมายเลขพร้อมเพย์: <strong class="text-promptpay-blue">0865474491</strong> • ยอด <strong class="text-emerald-600">20 บาท</strong></span>
+                        </div>
+                    </div>
+                    <div id="promptpay-radio-circle" class="w-7 h-7 rounded-full border-2 border-slate-300 flex items-center justify-center transition-colors shrink-0">
+                        <div id="promptpay-radio-dot" class="w-3.5 h-3.5 rounded-full bg-promptpay-light scale-0 transition-transform"></div>
+                    </div>
+                </button>
+
+                <!-- ปุ่ม "ตกลงและรอการยืนยัน" (พร้อมใช้งานและกดยืนยันได้เลย) -->
+                <div id="confirm-method-wrapper" class="mt-6">
+                    <button type="button" id="btn-confirm-wait" onclick="startWaitingProcess()"
+                        class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-promptpay-blue to-promptpay-light hover:from-sky-900 hover:to-sky-600 text-white font-bold text-lg shadow-lg shadow-sky-200 active:scale-[0.99] transition-all flex items-center justify-center gap-2.5 cursor-pointer">
+                        <span>ตกลงและรอการยืนยัน</span>
+                        <i data-lucide="arrow-right-circle" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ขั้นตอนที่ 3: หน้าจอโหลดรอการยืนยัน 20 วินาที                  -->
+        <!-- ========================================================= -->
+        <section id="step-loading" class="hidden">
+            <div class="bg-white rounded-3xl p-8 sm:p-12 shadow-xl border border-sky-100 text-center space-y-6">
+                <div class="relative w-24 h-24 mx-auto flex items-center justify-center">
+                    <div class="absolute inset-0 rounded-full border-4 border-sky-100"></div>
+                    <div class="absolute inset-0 rounded-full border-4 border-promptpay-light border-t-transparent animate-spin"></div>
+                    <span id="wait-seconds-display" class="text-3xl font-extrabold text-promptpay-blue">20</span>
+                </div>
+
+                <div class="space-y-2">
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">กำลังสร้าง QR Code กรุณารอสักครู่...</h2>
+                    <p class="text-base sm:text-lg text-promptpay-light font-medium">
+                        ระบบกำลังยืนยันรายการ โปรดรอ <span id="wait-seconds-text" class="font-bold">20</span> วินาที
+                    </p>
+                </div>
+
+                <!-- แถบความคืบหน้า 20 วินาที -->
+                <div class="max-w-xs mx-auto w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                    <div id="wait-progress-bar" class="bg-promptpay-light h-full w-0 transition-all duration-1000 ease-linear"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ขั้นตอนที่ 4: แสดง QR Code (59 วินาที) + ฟอร์มแนบสลิปและข้อมูล -->
+        <!-- ========================================================= -->
+        <section id="step-qr-and-form" class="hidden space-y-6">
+
+            <!-- การ์ดแสดง QR Code และตัวนับถอยหลัง 59 วินาที -->
+            <div class="bg-white rounded-3xl overflow-hidden shadow-xl border border-sky-200">
+                <!-- แถบหัว PromptPay -->
+                <div class="bg-promptpay-blue text-white px-6 py-4 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="qr-code" class="w-6 h-6 text-sky-300"></i>
+                        <span class="font-bold text-lg tracking-wide">THAI QR PAYMENT</span>
+                    </div>
+                    <span class="text-xs bg-white/15 px-3 py-1 rounded-full font-medium">พร้อมเพย์</span>
+                </div>
+
+                <div class="p-6 sm:p-8 text-center">
+                    <!-- กล่องแจ้งเตือนเวลานับถอยหลัง 59 วินาที -->
+                    <div id="countdown-banner" class="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 flex flex-col sm:flex-row items-center justify-center gap-2 shadow-sm">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="timer" class="w-6 h-6 text-amber-600 animate-bounce"></i>
+                            <span class="text-base sm:text-lg font-bold">
+                                คุณสามารถบริจาคเงินได้ภายใน <span id="qr-countdown" class="text-2xl font-extrabold text-red-600 mx-1">59</span> วินาที
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- กล่องแสดงรูป QR Code (จะถูกซ่อนทันทีเมื่อครบ 59 วินาที) -->
+                    <div id="qr-active-box" class="space-y-5">
+                        <!-- แถบเน้นจำนวนเงินที่ล็อคไว้ 20 บาท -->
+                        <div class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-emerald-50 border-2 border-emerald-200 text-emerald-800 shadow-sm">
+                            <i data-lucide="lock" class="w-5 h-5 text-emerald-600"></i>
+                            <span class="text-base sm:text-lg font-extrabold">จำนวนเงิน 20 บาท (ล็อคราคา 20 บาท)</span>
+                        </div>
+
+                        <div class="block">
+                            <div class="inline-block p-4 sm:p-5 bg-white rounded-3xl border-2 border-sky-100 shadow-inner relative">
+                                <!-- แสดงรูปภาพ QR Code 20.png ที่แนบมา (และมีระบบสร้าง QR Code สำรองเบอร์ 0865474491 ยอด 20 บาทอัตโนมัติหากไม่พบไฟล์รูป) -->
+                                <img id="uploaded-qr-img" src="20.png" alt="QR Code พร้อมเพย์ 0865474491 จำนวนเงิน 20 บาท" onerror="handleQrImageFallback()" class="w-56 h-56 sm:w-64 sm:h-64 mx-auto object-contain rounded-xl bg-white" style="image-rendering: pixelated;">
+                                <div id="promptpay-qr-target" class="hidden w-56 h-56 sm:w-64 sm:h-64 mx-auto flex items-center justify-center bg-white rounded-xl overflow-hidden"></div>
+                            </div>
+                        </div>
+
+                        <!-- แสดงเฉพาะหมายเลขพร้อมเพย์ 0865474491 (ไม่แสดงชื่อบัญชี) -->
+                        <div class="space-y-1.5 bg-sky-50/80 border border-sky-100 rounded-2xl py-3.5 px-4 max-w-sm mx-auto">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-sky-600">หมายเลขพร้อมเพย์ (PromptPay)</p>
+                            <p class="font-extrabold text-promptpay-blue text-2xl tracking-wider">0865474491</p>
+                            <p class="text-xs sm:text-sm text-slate-500">สแกน QR Code ด้านบน ระบบล็อคยอด 20 บาทอัตโนมัติ</p>
+                        </div>
+                    </div>
+
+                    <!-- กล่องแจ้งเตือนเมื่อหมดเวลา 59 วินาที (ซ่อนอยู่ตอนเริ่มต้น) -->
+                    <div id="qr-expired-box" class="hidden py-8 px-4 bg-red-50 rounded-2xl border-2 border-red-200 space-y-4">
+                        <div class="w-16 h-16 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
+                            <i data-lucide="clock-alert" class="w-9 h-9"></i>
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-red-700">หมดเวลาทำรายการ QR Code ปิดการใช้งานแล้ว</h3>
+                        <p class="text-sm sm:text-base text-red-600 max-w-md mx-auto">
+                            เพื่อความปลอดภัยของรายการ กรุณากดเริ่มทำรายการใหม่เพื่อสร้าง QR Code อีกครั้ง
+                        </p>
+                        <button type="button" onclick="resetToHome()"
+                            class="mt-2 inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-bold shadow-md transition-all cursor-pointer">
+                            <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                            <span>เริ่มทำรายการใหม่</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ฟอร์มอัปโหลดสลิปและกรอกข้อมูลผู้บริจาค (แสดงขณะยังไม่หมดเวลา) -->
+            <form id="donation-form" onsubmit="handleSubmitDonation(event)" novalidate class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-rose-100 space-y-6">
+                <div class="border-b border-slate-100 pb-4">
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="file-check-2" class="w-6 h-6 text-rose-500"></i>
+                        <span>หลักฐานการโอนเงินและข้อมูลผู้บริจาค</span>
+                    </h3>
+                    <p class="text-sm text-slate-500 mt-1">กรุณาแนบสลิปและกรอกข้อมูลให้ครบทุกช่อง</p>
+                </div>
+
+                <!-- 1. อัปโหลดรูปภาพสลิปการโอนเงิน -->
+                <div id="slip-field-wrapper" class="space-y-2">
+                    <label class="block text-base font-semibold text-slate-700">
+                        แนบรูปสลิปการโอนเงิน <span class="text-red-500">*</span>
+                    </label>
+
+                    <!-- ปุ่มอัปโหลดไฟล์ที่รองรับทั้งมือถือและคอมพิวเตอร์ -->
+                    <label for="slip-input" id="slip-dropzone"
+                        class="flex flex-col items-center justify-center w-full min-h-[160px] p-5 border-2 border-dashed border-slate-300 rounded-2xl bg-slate-50 hover:bg-rose-50/40 hover:border-rose-400 transition-all cursor-pointer text-center">
+                        
+                        <!-- สถานะยังไม่ได้เลือกรูป -->
+                        <div id="slip-placeholder" class="space-y-2">
+                            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+                                <i data-lucide="image-plus" class="w-6 h-6"></i>
+                            </div>
+                            <p class="text-base font-semibold text-slate-700">แตะเพื่อเลือกรูปสลิปจากมือถือ หรือเปิดไฟล์ในคอม</p>
+                            <p class="text-xs text-slate-400">รองรับไฟล์รูปภาพ JPG, PNG, WEBP</p>
+                        </div>
+
+                        <!-- ตัวอย่างรูปภาพสลิปเมื่ออัปโหลดแล้ว -->
+                        <div id="slip-preview-container" class="hidden w-full space-y-3">
+                            <img id="slip-preview-img" src="" alt="ตัวอย่างสลิปการโอนเงิน" class="max-h-64 mx-auto rounded-xl shadow-md border border-slate-200 object-contain">
+                            <div class="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                <span id="slip-file-name">แนบสลิปเรียบร้อยแล้ว (แตะเพื่อเปลี่ยนรูป)</span>
+                            </div>
+                        </div>
+
+                        <input id="slip-input" type="file" accept="image/*" class="hidden" onchange="handleSlipUpload(event)">
+                    </label>
+                </div>
+
+                <!-- 2. ช่องกรอก ชื่อ - นามสกุล -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-1.5">
+                        <label for="first-name" class="block text-base font-semibold text-slate-700">
+                            ชื่อ <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="first-name" placeholder="กรอกชื่อของคุณ"
+                            oninput="clearFieldError('first-name')"
+                            class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 text-base focus:outline-none focus:border-promptpay-light transition-colors">
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label for="last-name" class="block text-base font-semibold text-slate-700">
+                            นามสกุล <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="last-name" placeholder="กรอกนามสกุลของคุณ"
+                            oninput="clearFieldError('last-name')"
+                            class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 text-base focus:outline-none focus:border-promptpay-light transition-colors">
+                    </div>
+                </div>
+
+                <!-- 3. ช่องกรอก เบอร์โทรศัพท์ -->
+                <div class="space-y-1.5">
+                    <label for="phone-number" class="block text-base font-semibold text-slate-700">
+                        เบอร์โทรศัพท์ <span class="text-red-500">*</span>
+                    </label>
+                    <input type="tel" id="phone-number" inputmode="tel" placeholder="กรอกเบอร์โทรศัพท์ (เช่น 0812345678)"
+                        oninput="clearFieldError('phone-number')"
+                        class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 text-base focus:outline-none focus:border-promptpay-light transition-colors">
+                </div>
+
+                <!-- ปุ่มตกลงและยืนยัน -->
+                <button type="submit"
+                    class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-700 hover:to-teal-600 text-white font-bold text-lg sm:text-xl shadow-lg shadow-emerald-200 active:scale-[0.99] transition-all flex items-center justify-center gap-2.5 cursor-pointer">
+                    <i data-lucide="check-circle" class="w-6 h-6"></i>
+                    <span>ตกลงและยืนยัน</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ขั้นตอนที่ 5: หน้าจอขอบคุณเมื่อส่งข้อมูลครบถ้วน                  -->
+        <!-- ========================================================= -->
+        <section id="step-thank-you" class="hidden">
+            <div class="bg-white rounded-3xl p-8 sm:p-12 shadow-xl border border-emerald-100 text-center space-y-6">
+                <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 text-white flex items-center justify-center mx-auto shadow-lg shadow-emerald-200">
+                    <i data-lucide="heart" class="w-12 h-12 fill-white"></i>
+                </div>
+
+                <div class="space-y-3 max-w-lg mx-auto">
+                    <span class="inline-block px-4 py-1 rounded-full bg-emerald-50 text-emerald-700 text-sm font-bold">
+                        บันทึกข้อมูลสำเร็จ
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 leading-snug">
+                        "ขอบคุณที่ใช้บริการเราและ donate ให้กับร้านของเรา ขอบคุณเป็นอย่างสูง"
+                    </h2>
+                    <p class="text-slate-500 text-base">
+                        ร้านทิวโร่ปี๊บของทาโร่ ทั้ง 6 สาขา ขอขอบคุณในน้ำใจและการสนับสนุนของคุณ
+                    </p>
+                </div>
+
+                <!-- สรุปข้อมูลผู้บริจาคเบื้องต้น -->
+                <div id="summary-box" class="max-w-md mx-auto bg-slate-50 rounded-2xl p-4 text-left text-sm text-slate-600 border border-slate-200 space-y-1.5">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">ผู้บริจาค:</span>
+                        <span id="summary-fullname" class="font-semibold text-slate-800">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">เบอร์โทรศัพท์:</span>
+                        <span id="summary-phone" class="font-semibold text-slate-800">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">ช่องทาง:</span>
+                        <span class="font-semibold text-promptpay-blue">พร้อมเพย์ (0865474491)</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">จำนวนเงิน:</span>
+                        <span class="font-bold text-emerald-600">20 บาท (ล็อคราคา)</span>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="button" onclick="resetToHome()"
+                        class="inline-flex items-center gap-2 px-8 py-4 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-base shadow-md transition-all cursor-pointer">
+                        <i data-lucide="home" class="w-5 h-5"></i>
+                        <span>กลับหน้าหลัก</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ส่วนท้ายเว็บไซต์ -->
+    <footer class="text-center py-6 px-4 text-xs sm:text-sm text-slate-400">
+        <p>© 2026 ร้านทิวโร่ปี๊บของทาโร่ (ทั้ง 6 สาขา) • ระบบรับบริจาคออนไลน์</p>
+    </footer>
+
+    <!-- สคริปต์ควบคุมการทำงานทั้งหมด -->
+    <script>
+        // เริ่มต้นการทำงานของไอคอน Lucide
+        lucide.createIcons();
+
+        // ค่าคงที่สำหรับ PromptPay (เบอร์ 0865474491 และล็อคยอดเงิน 20.00 บาท)
+        const PROMPTPAY_PHONE = '0865474491';
+        const LOCKED_AMOUNT = 20.00;
+        let qrFallbackTriggered = false;
+
+        // ฟังก์ชันคำนวณ CRC16 (CCITT-FALSE) สำหรับมาตรฐาน EMVCo PromptPay QR Code
+        function crc16PromptPay(data) {
+            let crc = 0xFFFF;
+            for (let i = 0; i < data.length; i++) {
+                crc ^= data.charCodeAt(i) << 8;
+                for (let j = 0; j < 8; j++) {
+                    if ((crc & 0x8000) !== 0) {
+                        crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+                    } else {
+                        crc = (crc << 1) & 0xFFFF;
+                    }
+                }
+            }
+            return crc.toString(16).toUpperCase().padStart(4, '0');
+        }
+
+        // ฟังก์ชันสร้าง PromptPay QR Payload มาตรฐาน EMVCo ที่สแกนจ่าย 20 บาทได้จริง
+        function generatePromptPayPayload(phoneNumber, amount) {
+            // แปลงเบอร์โทร 0865474491 เป็นรูปแบบ 0066865474491 (13 หลัก)
+            const cleanPhone = phoneNumber.replace(/[^0-9]/g, '');
+            const formattedPhone = '0066' + cleanPhone.substring(1);
+
+            const f00 = '000201'; // Payload Format Indicator
+            const f01 = '010212'; // Dynamic QR (12 = ล็อคจำนวนเงิน)
+
+            // Merchant Account Information (Tag 29: PromptPay)
+            const aid = '0016A000000677010111';
+            const acc = '01' + String(formattedPhone.length).padStart(2, '0') + formattedPhone;
+            const merchantInfo = aid + acc;
+            const f29 = '29' + String(merchantInfo.length).padStart(2, '0') + merchantInfo;
+
+            const f53 = '5303764'; // Transaction Currency: THB (764)
+
+            // Transaction Amount (Tag 54: ล็อคยอด 20.00 บาท)
+            const amountStr = Number(amount).toFixed(2);
+            const f54 = '54' + String(amountStr.length).padStart(2, '0') + amountStr;
+
+            const f58 = '5802TH'; // Country Code: TH
+            const rawPayload = f00 + f01 + f29 + f53 + f54 + f58 + '6304';
+            const checksum = crc16PromptPay(rawPayload);
+
+            return rawPayload + checksum;
+        }
+
+        // ฟังก์ชันสำรอง: สร้างรูป QR Code มาตรฐาน PromptPay 0865474491 ยอด 20 บาท หากโหลดไฟล์ 20.png ไม่สำเร็จ
+        function handleQrImageFallback() {
+            qrFallbackTriggered = true;
+            const imgEl = document.getElementById('uploaded-qr-img');
+            const qrContainer = document.getElementById('promptpay-qr-target');
+            if (imgEl) imgEl.classList.add('hidden');
+            if (qrContainer) {
+                qrContainer.classList.remove('hidden');
+                qrContainer.innerHTML = '';
+                const payload = generatePromptPayPayload(PROMPTPAY_PHONE, LOCKED_AMOUNT);
+                new QRCode(qrContainer, {
+                    text: payload,
+                    width: 230,
+                    height: 230,
+                    colorDark: '#000000',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            }
+        }
+
+        // ฟังก์ชันตรวจสอบและเตรียมแสดงผลรูปภาพ QR Code (20.png หรือ fallback)
+        function renderPromptPayQR() {
+            const imgEl = document.getElementById('uploaded-qr-img');
+            const qrContainer = document.getElementById('promptpay-qr-target');
+            if (qrFallbackTriggered || !imgEl || (imgEl.complete && imgEl.naturalWidth === 0)) {
+                handleQrImageFallback();
+            } else {
+                imgEl.classList.remove('hidden');
+                if (qrContainer) qrContainer.classList.add('hidden');
+            }
+        }
+
+        // ตัวแปรสถานะของระบบ
+        let isPromptPaySelected = false;
+        let waitInterval = null;
+        let qrCountdownInterval = null;
+        let hasUploadedSlip = false;
+        let toastTimeout = null;
+
+        // ฟังก์ชันแสดงข้อความแจ้งเตือนแบบสวยงาม (แทน alert)
+        function showToast(message, type = 'error') {
+            const container = document.getElementById('toast-container');
+            const box = document.getElementById('toast-box');
+            const msgEl = document.getElementById('toast-message');
+
+            msgEl.textContent = message;
+
+            if (type === 'error') {
+                box.className = 'bg-red-600 text-white px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 border border-red-400';
+            } else {
+                box.className = 'bg-emerald-600 text-white px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 border border-emerald-400';
+            }
+
+            container.classList.remove('opacity-0', '-translate-y-4');
+            container.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                container.classList.remove('opacity-100', 'translate-y-0');
+                container.classList.add('opacity-0', '-translate-y-4');
+            }, 3500);
+        }
+
+        // ขั้นตอนที่ 2: เมื่อผู้ใช้กดเลือกปุ่ม "พร้อมเพย์"
+        function selectPromptPay() {
+            isPromptPaySelected = true;
+
+            const btn = document.getElementById('btn-select-promptpay');
+            const circle = document.getElementById('promptpay-radio-circle');
+            const dot = document.getElementById('promptpay-radio-dot');
+            const confirmWrapper = document.getElementById('confirm-method-wrapper');
+
+            // ไฮไลต์ปุ่มพร้อมเพย์ที่ถูกเลือก
+            btn.classList.remove('border-slate-200', 'bg-slate-50/50');
+            btn.classList.add('border-promptpay-light', 'bg-sky-50', 'ring-4', 'ring-sky-100');
+
+            circle.classList.remove('border-slate-300');
+            circle.classList.add('border-promptpay-light');
+            dot.classList.remove('scale-0');
+            dot.classList.add('scale-100');
+
+            // แสดงปุ่ม "ตกลงและรอการยืนยัน"
+            confirmWrapper.classList.remove('hidden');
+        }
+
+        // ขั้นตอนที่ 3: เมื่อกด "ตกลงและรอการยืนยัน" -> รอ 20 วินาที (สามารถกดยืนยันได้เลยแม้ยังไม่ได้แตะการ์ดพร้อมเพย์)
+        function startWaitingProcess() {
+            if (!isPromptPaySelected) {
+                selectPromptPay();
+            }
+
+            // ซ่อนหน้าแรก แสดงหน้าโหลด 20 วินาที
+            document.getElementById('step-welcome').classList.add('hidden');
+            document.getElementById('step-loading').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            const totalWaitSeconds = 20;
+            let waitSeconds = totalWaitSeconds;
+            const displayEl = document.getElementById('wait-seconds-display');
+            const textEl = document.getElementById('wait-seconds-text');
+            const progressBar = document.getElementById('wait-progress-bar');
+
+            displayEl.textContent = waitSeconds;
+            textEl.textContent = waitSeconds;
+            progressBar.style.width = '0%';
+
+            // เริ่มขยับแถบโหลด
+            setTimeout(() => {
+                progressBar.style.width = `${(1 / totalWaitSeconds) * 100}%`;
+            }, 50);
+
+            clearInterval(waitInterval);
+            waitInterval = setInterval(() => {
+                waitSeconds--;
+                if (waitSeconds > 0) {
+                    displayEl.textContent = waitSeconds;
+                    textEl.textContent = waitSeconds;
+                    const progressPercent = ((totalWaitSeconds - waitSeconds) / totalWaitSeconds) * 100;
+                    progressBar.style.width = `${progressPercent}%`;
+                } else {
+                    clearInterval(waitInterval);
+                    progressBar.style.width = '100%';
+                    // ครบ 20 วินาที -> แสดง QR Code และตัวนับถอยหลัง 59 วินาที
+                    showQRCodeAndForm();
+                }
+            }, 1000);
+        }
+
+        // ขั้นตอนที่ 4: แสดง QR Code และนับถอยหลัง 59 วินาที
+        function showQRCodeAndForm() {
+            document.getElementById('step-loading').classList.add('hidden');
+            document.getElementById('step-qr-and-form').classList.remove('hidden');
+
+            // สร้างภาพ PromptPay QR Code มาตรฐานที่ล็อคเบอร์ 0894798577 และยอด 20 บาท
+            renderPromptPayQR();
+
+            // รีเซ็ตสถานะกล่อง QR และฟอร์ม
+            document.getElementById('qr-active-box').classList.remove('hidden');
+            document.getElementById('qr-expired-box').classList.add('hidden');
+            document.getElementById('donation-form').classList.remove('hidden');
+            document.getElementById('countdown-banner').classList.remove('hidden');
+
+            let remainingSeconds = 59;
+            const countdownEl = document.getElementById('qr-countdown');
+            countdownEl.textContent = remainingSeconds;
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            clearInterval(qrCountdownInterval);
+            qrCountdownInterval = setInterval(() => {
+                remainingSeconds--;
+                countdownEl.textContent = remainingSeconds;
+
+                // เปลี่ยนสีเตือนเมื่อเหลือ 10 วินาทีสุดท้าย
+                if (remainingSeconds <= 10 && remainingSeconds > 0) {
+                    document.getElementById('countdown-banner').classList.remove('bg-amber-50', 'border-amber-200', 'text-amber-900');
+                    document.getElementById('countdown-banner').classList.add('bg-red-50', 'border-red-300', 'text-red-800');
+                }
+
+                // เมื่อครบ 59 วินาที (เหลือ 0) ปิด QR Code ทันที
+                if (remainingSeconds <= 0) {
+                    clearInterval(qrCountdownInterval);
+                    expireQRCode();
+                }
+            }, 1000);
+        }
+
+        // เมื่อหมดเวลา 59 วินาที -> ปิด QR Code ทันที
+        function expireQRCode() {
+            document.getElementById('qr-active-box').classList.add('hidden');
+            document.getElementById('countdown-banner').classList.add('hidden');
+            document.getElementById('donation-form').classList.add('hidden');
+            document.getElementById('qr-expired-box').classList.remove('hidden');
+            showToast('หมดเวลาทำรายการ 59 วินาทีแล้ว ระบบได้ปิด QR Code ทันที');
+        }
+
+        // จัดการเมื่อผู้ใช้อัปโหลดรูปสลิปการโอนเงิน
+        function handleSlipUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // ตรวจสอบว่าเป็นไฟล์รูปภาพหรือไม่
+            if (!file.type.startsWith('image/')) {
+                showToast('กรุณาเลือกไฟล์รูปภาพเท่านั้น');
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const previewImg = document.getElementById('slip-preview-img');
+                const placeholder = document.getElementById('slip-placeholder');
+                const previewContainer = document.getElementById('slip-preview-container');
+                const fileNameEl = document.getElementById('slip-file-name');
+                const dropzone = document.getElementById('slip-dropzone');
+
+                previewImg.src = e.target.result;
+                placeholder.classList.add('hidden');
+                previewContainer.classList.remove('hidden');
+                fileNameEl.textContent = `แนบสลิปแล้ว: ${file.name}`;
+
+                // ลบกรอบสีแดงแจ้งเตือน (ถ้ามี)
+                dropzone.classList.remove('border-red-500', 'bg-red-50/40');
+                dropzone.classList.add('border-emerald-400', 'bg-emerald-50/20');
+
+                hasUploadedSlip = true;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ล้างกรอบสีแดงแจ้งเตือนเมื่อเริ่มพิมพ์ข้อมูล
+        function clearFieldError(fieldId) {
+            const input = document.getElementById(fieldId);
+            input.classList.remove('border-red-500', 'bg-red-50/30');
+            input.classList.add('border-slate-200');
+        }
+
+        // ขั้นตอนที่ 5: ตรวจสอบข้อมูลเมื่อกดปุ่ม "ตกลงและยืนยัน"
+        function handleSubmitDonation(event) {
+            event.preventDefault();
+
+            const firstNameInput = document.getElementById('first-name');
+            const lastNameInput = document.getElementById('last-name');
+            const phoneInput = document.getElementById('phone-number');
+            const slipDropzone = document.getElementById('slip-dropzone');
+
+            const firstName = firstNameInput.value.trim();
+            const lastName = lastNameInput.value.trim();
+            const phone = phoneInput.value.trim();
+
+            let missingItems = [];
+
+            // ตรวจสอบสลิป
+            if (!hasUploadedSlip) {
+                missingItems.push('รูปสลิปการโอนเงิน');
+                slipDropzone.classList.remove('border-slate-300');
+                slipDropzone.classList.add('border-red-500', 'bg-red-50/40');
+            }
+
+            // ตรวจสอบชื่อ
+            if (!firstName) {
+                missingItems.push('ชื่อ');
+                firstNameInput.classList.remove('border-slate-200');
+                firstNameInput.classList.add('border-red-500', 'bg-red-50/30');
+            }
+
+            // ตรวจสอบนามสกุล
+            if (!lastName) {
+                missingItems.push('นามสกุล');
+                lastNameInput.classList.remove('border-slate-200');
+                lastNameInput.classList.add('border-red-500', 'bg-red-50/30');
+            }
+
+            // ตรวจสอบเบอร์โทรศัพท์
+            if (!phone) {
+                missingItems.push('เบอร์โทรศัพท์');
+                phoneInput.classList.remove('border-slate-200');
+                phoneInput.classList.add('border-red-500', 'bg-red-50/30');
+            }
+
+            // หากกรอกไม่ครบ บังคับให้กรอกและแจ้งเตือนทันที
+            if (missingItems.length > 0) {
+                showToast(`กรุณากรอกข้อมูลและแนบหลักฐานให้ครบ: ${missingItems.join(', ')}`);
+                // เลื่อนหน้าจอไปยังช่องแรกที่ยังไม่ได้กรอก
+                if (!hasUploadedSlip) {
+                    slipDropzone.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else if (!firstName) {
+                    firstNameInput.focus();
+                } else if (!lastName) {
+                    lastNameInput.focus();
+                } else if (!phone) {
+                    phoneInput.focus();
+                }
+                return;
+            }
+
+            // หากครบถ้วนทั้งหมด -> หยุดเวลานับถอยหลัง และแสดงหน้าขอบคุณ
+            clearInterval(qrCountdownInterval);
+
+            document.getElementById('summary-fullname').textContent = `${firstName} ${lastName}`;
+            document.getElementById('summary-phone').textContent = phone;
+
+            document.getElementById('step-qr-and-form').classList.add('hidden');
+            document.getElementById('step-thank-you').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // รีเซ็ตกลับหน้าหลักเพื่อทำรายการใหม่
+        function resetToHome() {
+            clearInterval(waitInterval);
+            clearInterval(qrCountdownInterval);
+
+            // รีเซ็ตตัวแปร
+            isPromptPaySelected = false;
+            hasUploadedSlip = false;
+
+            // รีเซ็ตปุ่มพร้อมเพย์
+            const btn = document.getElementById('btn-select-promptpay');
+            const circle = document.getElementById('promptpay-radio-circle');
+            const dot = document.getElementById('promptpay-radio-dot');
+            btn.classList.remove('border-promptpay-light', 'bg-sky-50', 'ring-4', 'ring-sky-100');
+            btn.classList.add('border-slate-200', 'bg-slate-50/50');
+            circle.classList.remove('border-promptpay-light');
+            circle.classList.add('border-slate-300');
+            dot.classList.remove('scale-100');
+            dot.classList.add('scale-0');
+
+            // รีเซ็ตฟอร์มและรูปสลิป
+            document.getElementById('donation-form').reset();
+            document.getElementById('slip-placeholder').classList.remove('hidden');
+            document.getElementById('slip-preview-container').classList.add('hidden');
+            document.getElementById('slip-preview-img').src = '';
+
+            const dropzone = document.getElementById('slip-dropzone');
+            dropzone.classList.remove('border-red-500', 'bg-red-50/40', 'border-emerald-400', 'bg-emerald-50/20');
+            dropzone.classList.add('border-slate-300');
+
+            clearFieldError('first-name');
+            clearFieldError('last-name');
+            clearFieldError('phone-number');
+
+            // รีเซ็ตแถบเวลานับถอยหลัง
+            const banner = document.getElementById('countdown-banner');
+            banner.classList.remove('bg-red-50', 'border-red-300', 'text-red-800');
+            banner.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
+
+            // สลับกลับไปแสดงหน้าแรก
+            document.getElementById('step-loading').classList.add('hidden');
+            document.getElementById('step-qr-and-form').classList.add('hidden');
+            document.getElementById('step-thank-you').classList.add('hidden');
+            document.getElementById('step-welcome').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
